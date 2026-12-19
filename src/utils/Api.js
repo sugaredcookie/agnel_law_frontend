@@ -1,8 +1,8 @@
 import axios from "axios";
 
 // export const baseURL = "https://lms.raphaedu.com/backend/api"; // Default: production
-// export const baseURL = "http://localhost:8001/api"; // Local development
-export const baseURL = "https://api-law.raphaedu.com/api";
+export const baseURL = "http://localhost:8001/api"; // Local development
+// export const baseURL = "https://api-law.raphaedu.com/api";
 const instance = axios.create({
   baseURL,
 });
@@ -34,7 +34,7 @@ export function clearAuthTokens() {
   localStorage.removeItem("facultyToken");
   localStorage.removeItem("examinerToken");
   localStorage.removeItem("isAdmin");
-localStorage.removeItem("nonTeachingStaffToken");
+  localStorage.removeItem("nonTeachingStaffToken");
   localStorage.removeItem("nonTeachingStaffData");
 }
 
@@ -452,7 +452,7 @@ export const loginAPI = async (userData) => {
     throw error;
   }
 };
-  
+
 // student API - FIXED: Changed from /students to /student
 export const studentLoginAPI = async (userData) => {
   try {
@@ -1878,7 +1878,7 @@ export const updateStudentCertificateStatusViaAdmin = async (studentId, certific
 export const createStudentByAdmin = async (studentData, photoFile, signFile) => {
   try {
     const formData = new FormData();
-    
+
     // Append all student data fields
     Object.keys(studentData).forEach((key) => {
       if (studentData[key] !== undefined && studentData[key] !== null && studentData[key] !== "") {
@@ -2649,7 +2649,7 @@ export const getStudentFeeDetails = async (studentId, academicYear = null) => {
   try {
     const params = new URLSearchParams();
     if (academicYear) params.append("academicYear", academicYear);
-    
+
     const response = await instance.get(
       `/receipts/student-fee-details/${studentId}?${params.toString()}`,
       {
@@ -3255,7 +3255,7 @@ export const getAllAtktPaymentsViaAdmin = async () => {
 
 export const getAtktReceipt = async (atktFormId) => {
   try {
-   
+
     const response = await instance.get(
       `/receipts/atkt/receipt/${atktFormId}`,
       {
@@ -4477,7 +4477,7 @@ export const applyLeaveAPI = async (leaveData) => {
     const token = localStorage.getItem("facultyToken");
     console.log("Faculty Token:", token ? "Present" : "Missing");
     console.log("Leave Data being sent:", leaveData);
-    
+
     const response = await instance.post("/leaves/apply", leaveData, {
       headers: {
         "Content-Type": "application/json",
@@ -4492,12 +4492,12 @@ export const applyLeaveAPI = async (leaveData) => {
       status: error.response?.status,
       headers: error.response?.headers
     });
-    
+
     // Log the full error object
     if (error.response?.data) {
       console.log("Full error response:", JSON.stringify(error.response.data, null, 2));
     }
-    
+
     throw error;
   }
 };
@@ -4508,7 +4508,7 @@ export const getMyLeavesAPI = async (page = 1, limit = 10, status = "") => {
     const token = localStorage.getItem("facultyToken");
     const params = new URLSearchParams({ page, limit });
     if (status) params.append("status", status);
-    
+
     const response = await instance.get(`/leaves/my-leaves?${params.toString()}`, {
       headers: {
         "Content-Type": "application/json",
@@ -4538,12 +4538,12 @@ export const getAllLeavesAdminAPI = async (filters = {}, page = 1, limit = 10) =
   try {
     const token = localStorage.getItem("adminToken");
     const params = new URLSearchParams({ page, limit });
-    
+
     if (filters.status) params.append("status", filters.status);
     if (filters.leaveType) params.append("leaveType", filters.leaveType);
     if (filters.fromDate) params.append("fromDate", filters.fromDate);
     if (filters.toDate) params.append("toDate", filters.toDate);
-    
+
     const response = await instance.get(`/leaves/all?${params.toString()}`, {
       headers: {
         "Content-Type": "application/json",
@@ -4790,7 +4790,7 @@ export const applyNonTeachingStaffLeaveAPI = async (leaveData) => {
       reason: leaveData.reason,
       proofDocument: leaveData.proofDocument
     };
-    
+
     const response = await instance.post("/leaves/apply", backendData, {
       headers: {
         "Content-Type": "application/json",
@@ -4808,7 +4808,7 @@ export const getNonTeachingStaffLeavesAPI = async (filters = {}, page = 1, limit
   try {
     const params = new URLSearchParams({ page, limit });
     if (filters.status) params.append("status", filters.status);
-    
+
     const response = await instance.get(`/leaves/my-leaves?${params.toString()}`, {
       headers: {
         "Content-Type": "application/json",
@@ -4826,14 +4826,14 @@ export const getNonTeachingStaffLeaveStatsAPI = async () => {
   try {
     const response = await getNonTeachingStaffLeavesAPI({}, 1, 100);
     const leaves = response.leaves || [];
-    
+
     const stats = {
       total: leaves.length,
       pending: leaves.filter(l => l.status === 'PENDING').length,
       approved: leaves.filter(l => l.status === 'APPROVED').length,
       rejected: leaves.filter(l => l.status === 'REJECTED').length,
     };
-    
+
     return { data: stats };
   } catch (error) {
     console.error("Error fetching leave stats:", error);
@@ -4878,13 +4878,13 @@ export const getAllNonTeachingStaffLeavesAdminAPI = async (filters = {}, page = 
   try {
     const token = localStorage.getItem("adminToken");
     const params = new URLSearchParams({ page, limit });
-    
+
     if (filters.status) params.append("status", filters.status);
     if (filters.leaveType) params.append("leaveType", filters.leaveType);
     if (filters.fromDate) params.append("fromDate", filters.fromDate);
     if (filters.toDate) params.append("toDate", filters.toDate);
     if (filters.staffId) params.append("staffId", filters.staffId);
-    
+
     const response = await instance.get(`/leaves/non-teaching/all?${params.toString()}`, {
       headers: {
         "Content-Type": "application/json",
@@ -5209,6 +5209,87 @@ export const revertAuditAPI = async (configId, auditId) => {
 export const getAllSubjectsViaExaminer = async () => {
   try {
     const response = await instance.get("/subject/get-all-subjects");
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+// ==================== CASHFREE PAYMENT APIS ====================
+// ==================== CASHFREE PAYMENT APIS ====================
+export const createCashfreeStudentFeeOrder = async (data) => {
+  try {
+    const response = await instance.post(
+      "/payments/cashfree/student-fee/create-order",
+      data,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + localStorage.getItem("studentToken"),
+        },
+      }
+    );
+    // Backend: { success, data: { orderId, paymentSessionId, amount, student } }
+    return response.data.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const createCashfreeApplicationFeeOrder = async (data) => {
+  try {
+    const response = await instance.post(
+      "/payments/cashfree/application-fee/create-order",
+      data,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + localStorage.getItem("studentToken"),
+        },
+      }
+    );
+    return response.data.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getCashfreePaymentStatus = async (orderId) => {
+  try {
+    const response = await instance.get(
+      `/payments/cashfree/status/${orderId}`,
+      {
+        headers: {
+          Authorization: "Bearer " + localStorage.getItem("studentToken"),
+        },
+      }
+    );
+    // Backend: { success, data: { orderId, paymentStatus, amount, paymentType, ... } }
+    return response.data.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getAllCoursePaymentConfigs = async () => {
+  try {
+    const response = await instance.get("/payments/cashfree/config", {
+      headers: { Authorization: "Bearer " + localStorage.getItem("adminToken") },
+    });
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const upsertCoursePaymentConfig = async (data) => {
+  try {
+    const response = await instance.post("/payments/cashfree/config", data, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + localStorage.getItem("adminToken"),
+      },
+    });
     return response.data;
   } catch (error) {
     throw error;
